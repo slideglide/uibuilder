@@ -834,8 +834,18 @@ namespace uibuilder {
 		setter(geode::BoxedLabel, boxScale, setBoxScale, float)
 		setter(geode::BoxedLabel, lockWidth, lockWidth, bool)
 
-		// ButtonSprite
-		setter(ButtonSprite, string, setString, char const*)
+		// geode::ButtonBackgroundSprite
+		setter(geode::ButtonBackgroundSprite, string, setString, std::string)
+		setter(geode::ButtonBackgroundSprite, font, setFont, std::string)
+		setter(geode::ButtonBackgroundSprite, labelScale, setLabelScale, float)
+		setter(geode::ButtonBackgroundSprite, nodeScale, setNodeScale, float)
+		setter(geode::ButtonBackgroundSprite, width, setWidth, float)
+		setter(geode::ButtonBackgroundSprite, minWidth, setMinWidth, float)
+		setter(geode::ButtonBackgroundSprite, maxWidth, setMaxWidth, float)
+		setter(geode::ButtonBackgroundSprite, height, setHeight, float)
+		setter(geode::ButtonBackgroundSprite, minHeight, setMinHeight, float)
+		setter(geode::ButtonBackgroundSprite, maxHeight, setMaxHeight, float)
+		setter(geode::ButtonBackgroundSprite, gap, setGap, float)
 
 		// SimplePlayer
 		setter(SimplePlayer, secondColor, setSecondColor, ccColor3B const&)

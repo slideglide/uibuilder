@@ -62,7 +62,7 @@ Build(exampleLayer)
 	.intoScene() // returns Build<CCScene>
 	.pushScene();
 
-Build<ButtonSprite>::create("Hey", "bigFont.fnt", "GJ_button_01.png")
+Build<geode::ButtonBackgroundSprite>::create("Hey", "bigFont.fnt", "GJ_button_01.png")
 	.intoButton([] { log::info("Button Pressed!!"); }) // returns Build<geode::Button>
 	.pos(40, 20)
 	.intoNewParent(CCMenu::create()) // returns Build<CCMenu>
@@ -85,12 +85,12 @@ Build<CCMenu>::create()
 			.reverse(true))
 	.contentSize(400, 40)
 	.children(
-		Build<ButtonSprite>::create("Hello", "bigFont.fnt", "GJ_button_04.png")
+		Build<geode::ButtonBackgroundSprite>::create("Hello", "bigFont.fnt", "GJ_button_04.png")
 			// Layout Options
 			.layoutOpts(Build<AxisLayoutOptions>::create()
 				.nextGap(10.0)
 				.prevGap(5.0)),
-		Build<ButtonSprite>::create("Goodbye", "bigFont.fnt", "GJ_button_04.png"))
+		Build<geode::ButtonBackgroundSprite>::create("Goodbye", "bigFont.fnt", "GJ_button_04.png"))
 	.updateLayout();
 
 auto layer = Build<CCLayer>::create()
