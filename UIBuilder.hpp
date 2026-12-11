@@ -466,15 +466,33 @@ namespace uibuilder {
 
 		template <needs_base(CCNode)>
 		Build<T> setAnchorOpts(geode::Anchor anchor, CCPoint const& offset = CCPointZero) {
-			auto opts = geode::AnchorLayoutOptions::create();
-			opts->setAnchor(anchor);
-			opts->setOffset(offset);
-			m_item->setLayoutOptions(opts);
-			return *this;
+			return layoutOpts(Build<geode::AnchorLayoutOptions>::create()
+				.anchor(anchor)
+				.offset(offset));
 		}
 
 		setter(geode::BasedButtonSprite, topScale, setTopRelativeScale, float)
 		setter(geode::BasedButtonSprite, topOffset, setTopOffset, CCPoint const&)
+
+		#define UIBUILDER_BASED_BUTTON_CREATE_WITH(TYPE, COLOR_TYPE, SIZE_TYPE, COLOR_DEF, SIZE_DEF) \
+			template <needs_same(TYPE)> \
+			static Build<T> createWithSprite(char const* sprName, float sprScale = 1.f, COLOR_TYPE color = COLOR_DEF, SIZE_TYPE size = SIZE_DEF) { \
+				return Build<T>(TYPE::createWithSprite(sprName, sprScale, color, size)); \
+			} \
+			template <needs_same(TYPE)> \
+			static Build<T> createWithSpriteFrameName(char const* sprName, float sprScale = 1.f, COLOR_TYPE color = COLOR_DEF, SIZE_TYPE size = SIZE_DEF) { \
+				return Build<T>(TYPE::createWithSpriteFrameName(sprName, sprScale, color, size)); \
+			}
+
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::CircleButtonSprite, geode::CircleBaseColor, geode::CircleBaseSize, geode::CircleBaseColor::Green, geode::CircleBaseSize::Medium)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::CrossButtonSprite, geode::CrossBaseColor, geode::CrossBaseSize, geode::CrossBaseColor::Green, geode::CrossBaseSize::Small)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::AccountButtonSprite, geode::AccountBaseColor, geode::AccountBaseSize, geode::AccountBaseColor::Blue, geode::AccountBaseSize::Normal)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::IconSelectButtonSprite, geode::IconSelectBaseColor, geode::IconSelectBaseSize, geode::IconSelectBaseColor::Unselected, geode::IconSelectBaseSize::Normal)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::LeaderboardButtonSprite, geode::LeaderboardBaseColor, geode::LeaderboardBaseSize, geode::LeaderboardBaseColor::Blue, geode::LeaderboardBaseSize::Normal)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::EditorButtonSprite, geode::EditorBaseColor, geode::EditorBaseSize, geode::EditorBaseColor::Green, geode::EditorBaseSize::Normal)
+		UIBUILDER_BASED_BUTTON_CREATE_WITH(geode::CategoryButtonSprite, geode::CategoryBaseColor, geode::CategoryBaseSize, geode::CategoryBaseColor::Green, geode::CategoryBaseSize::Big)
+
+		#undef UIBUILDER_BASED_BUTTON_CREATE_WITH
 
 		// geode::Button
 		setter(geode::Button, enabled, setEnabled, bool)
@@ -493,6 +511,26 @@ namespace uibuilder {
 		setter(geode::Button, dragCancelDistance, setDragCancelDistance, float)
 		setter(geode::Button, clickAnimation, setClickAnimation, CCActionInterval*)
 		setter(geode::Button, releaseAnimation, setReleaseAnimation, CCActionInterval*)
+
+		template <needs_same(geode::Button)>
+		static Build<T> createWithNode(CCNode* node, geode::Button::ButtonCallback fn = nullptr) {
+			return Build<T>(geode::Button::createWithNode(node, std::move(fn)));
+		}
+
+		template <needs_same(geode::Button)>
+		static Build<T> createWithSprite(geode::ZStringView fileName, geode::Button::ButtonCallback fn = nullptr) {
+			return Build<T>(geode::Button::createWithSprite(fileName, std::move(fn)));
+		}
+
+		template <needs_same(geode::Button)>
+		static Build<T> createWithSpriteFrameName(geode::ZStringView frameName, geode::Button::ButtonCallback fn = nullptr) {
+			return Build<T>(geode::Button::createWithSpriteFrameName(frameName, std::move(fn)));
+		}
+
+		template <needs_same(geode::Button)>
+		static Build<T> createWithLabel(std::string text, geode::ZStringView font, geode::Button::ButtonCallback fn = nullptr) {
+			return Build<T>(geode::Button::createWithLabel(text, font, std::move(fn)));
+		}
 
 		template <needs_same(geode::Button), typename Callback>
 		Build<T> addActivateCallback(geode::ZStringView id, Callback&& callback, int priority = 0) {
@@ -646,9 +684,7 @@ namespace uibuilder {
 
 		template <needs_base(CCLayer)>
 		Build<CCScene> intoScene() {
-			auto scene = CCScene::create();
-			scene->addChild(m_item);
-			return Build<CCScene>(scene);
+			return Build<CCScene>::create().child(m_item);
 		}
 
 		// CCScene
@@ -733,8 +769,13 @@ namespace uibuilder {
 
 		// CCSprite
 		template <needs_same(CCSprite)>
-		static Build<T> createSpriteName(char const* frame) {
+		static Build<T> createWithSpriteFrameName(char const* frame) {
 			return Build(CCSprite::createWithSpriteFrameName(frame));
+		}
+
+		template <needs_same(CCSprite)>
+		static Build<T> createSpriteName(char const* frame) {
+			return Build<T>::createWithSpriteFrameName(frame);
 		}
 
 		setter(CCSprite, texture, setTexture, CCTexture2D*)
@@ -753,7 +794,7 @@ namespace uibuilder {
 			if (parent)
 				parent->removeChild(m_item);
 
-			auto ret = Build<geode::Button>(geode::Button::createWithNode(m_item, std::move(fn)));
+			auto ret = Build<geode::Button>::createWithNode(m_item, std::move(fn));
 			if (parent) ret.parent(parent);
 			return ret;
 		}
@@ -903,7 +944,7 @@ namespace uibuilder {
 
 		template <needs_base(CCActionInterval), typename U> requires std::derived_from<remove_build_t<U>, CCFiniteTimeAction>
 		Build<CCSequence> sequence(U action) {
-			return Build<CCSequence>(CCSequence::create(m_item, remove_build<U>()(action), nullptr));
+			return Build<CCSequence>::create(m_item, remove_build<U>()(action));
 		}
 
 		template <needs_base(CCActionInterval)>

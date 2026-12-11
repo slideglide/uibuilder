@@ -32,6 +32,13 @@ Some classes have custom creator functions built-in, such as CCSprite and geode:
 ```cpp
 // shorthand for Build(CCSprite::createWithSpriteFrameName(_));
 Build<CCSprite>::createSpriteName("GJ_lock_001.png");
+Build<CCSprite>::createWithSpriteFrameName("GJ_lock_001.png");
+
+Build<geode::Button>::createWithSpriteFrameName("GJ_playBtn_001.png", [](auto) {})
+	.scaleMultiplier(0.8f);
+
+Build<geode::CircleButtonSprite>::createWithSpriteFrameName("GJ_playBtn_001.png")
+	.topScale(0.8f);
 
 // creates a toggle with default checkboxes
 Build<geode::Toggler>::createToggle([](auto, bool) { log::info("toggled!"); });
